@@ -127,8 +127,8 @@ If you use [Synapse](https://github.com/JosephOIbrahim/Synapse), its own copy of
 | Limit | What it means for you |
 |:---|:---|
 | **Power loss** | Windows can roll back a save. macOS can lose one still in the drive's cache |
-| **Closing isn't saving** | Run a sleep pass at least every 30 seconds to lose no more than that |
-| **One process per store** | Two apps can't share the same memory folder |
+| **Closing isn't saving** | With a store on disk, run a sleep pass at least every 30 seconds. If it saves, a crash loses about that much |
+| **One process per store** | Never let two apps use the same memory folder. Moneta doesn't stop them, and one can overwrite the other |
 | **A failed USD save** | That batch can get stuck. Check the manifest |
 | **Going back to rc1** | Follow the rollback steps first, or recent signals can be lost |
 
