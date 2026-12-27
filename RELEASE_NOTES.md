@@ -1,3 +1,39 @@
+# Moneta v1.3.1
+
+**Faster saves. Cut from the tag `v1.3.0`, on branch `release/v1.3.1`, not `main`.** The four-operation API, the snapshot and WAL formats, the Rust source and `moneta.v5` are unchanged.
+
+**What was slow.** Every save writes the whole store. Nearly all of that time went into turning the same unchanged vectors into decimal text again. SYNAPSE saves after every new memory, so its cost grew with every memory a scene collected.
+
+**What changed.** The text of each vector is kept from one save to the next, with a digest of its doubles. A vector that differs in any bit is encoded again, and memories gone from the store are dropped. The bytes on disk are those `json.dump` writes, and a test compares them.
+
+| Memories (384 numbers each) | One save, `v1.3.0` | One save, `v1.3.1` |
+|---:|---:|---:|
+| 400 | 0.14 s | 0.03 s |
+| 1,600 | 0.51 s | 0.10 s |
+| 3,200 | 0.95 s | 0.19 s |
+
+Median of five saves, each after one new memory, on Linux with Python 3.13.
+
+**Also fixed.** On Linux and macOS a save failed when the folder of the attention log did not exist yet, because the folder was fsynced before anything had created it. `test_AK_c_a_missing_wal_directory_is_created` failed there on `v1.3.0` and passes now.
+
+**What it costs.** About 8 KB of RAM per memory of 384 numbers. The first save after opening a store takes as long as before.
+
+**Tests at the release code** (2026-12-27, Linux, CPython 3.13, `pxr` 0.26.11, v1 and v5 suites together, `src_digest` starts `8c7f44a74482`; the wheel was built there from the unchanged Rust source, `moneta_native` 0.1.0):
+
+| Run | Pytest | Verdict |
+|---|---|---|
+| wheel, `MONETA_NATIVE=1` | 911 passed, 1 skipped | `NATIVE QUALIFIED` |
+| wheel, `MONETA_NATIVE=require` | 911 passed, 1 skipped | `NATIVE QUALIFIED` |
+| wheel, `MONETA_NATIVE=0` | 911 passed, 1 skipped | `PYTHON-ONLY PASS (not native qualified)` |
+| no wheel, env unset | 840 passed, 72 skipped visibly | `PYTHON-ONLY PASS (not native qualified)` |
+| v5 mutation check (`git archive` of the release code) | `missed: []` | |
+
+The skip that all four share tests Windows file handles.
+
+**Not run:** Windows, and Houdini's own Python. No wheel or installer is attached.
+
+---
+
 # Moneta v1.3.0
 
 **Stable release, cut from branch `release/v1.3.0`, not `main`.** It promotes `v1.3.0-rc2` unchanged: the same Python and Rust source, the same `src_digest`. Only the version (`1.3.0rc2` → `1.3.0`) and the docs changed. The four-operation v1 API and its signatures are unchanged. `main` still carries the older v1.2-era code.
