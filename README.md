@@ -154,4 +154,6 @@ If you use [Synapse](https://github.com/JosephOIbrahim/Synapse), it installs its
 
 ### License
 
-**Proprietary. Patents pending.** There is no license file in the repo.
+**[Apache 2.0](LICENSE).** Patent applications are pending on parts of this work. Section 3 of the license is the patent license you get with this code, on the terms written there.
+
+This covers the code on `main`. The files inside releases up to v1.3.1 still say "Proprietary". See also the [notice](NOTICE).

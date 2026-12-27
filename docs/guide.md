@@ -274,4 +274,4 @@ with warning and memory: memory as advisory, not just storage.
 
 ## License
 
-Proprietary. Patents pending.
+[Apache 2.0](../LICENSE). Patent applications are pending on parts of this work. Section 3 of the license is the patent license you get with this code, on the terms written there.
