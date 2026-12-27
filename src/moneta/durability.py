@@ -118,10 +118,11 @@ import os
 import secrets
 import threading
 import time
+from array import array
 from pathlib import Path
 from time import monotonic as _monotonic
 from time import sleep as _sleep
-from typing import Any, List, Optional, Tuple, Union
+from typing import Any, Dict, List, Optional, TextIO, Tuple, Union
 from uuid import UUID
 
 from .attention_log import AttentionEntry, AttentionLog
@@ -412,6 +413,9 @@ class DurabilityManager:
         # from; step 0 applies the disposition only to a WAL that still
         # starts with them. None whenever _disposition is empty.
         self._disposition_basis: Optional[Tuple[int, bytes]] = None
+        # entity id -> (digest of its vector, the vector's JSON text), from the
+        # last save. Read and replaced only under _save_lock.
+        self._vector_text: Dict[str, Tuple[bytes, str]] = {}
         self.degraded_saves: int = 0
         self._stop_event: Optional[threading.Event] = None
         self._bg_thread: Optional[threading.Thread] = None
@@ -479,12 +483,62 @@ class DurabilityManager:
         self._snapshot_path.parent.mkdir(parents=True, exist_ok=True)
         tmp_path = self._snapshot_tmp
         with open(tmp_path, "w", encoding="utf-8") as fp:
-            json.dump(snapshot, fp)
+            self._encode_snapshot(snapshot, fp)
             fp.flush()
             os.fsync(fp.fileno())
         os.replace(tmp_path, self._snapshot_path)
         self._last_snapshot_ts = snapshot["snapshot_created_at"]
         _fsync_dir(self._snapshot_path.parent)
+
+    def _encode_snapshot(self, snapshot: dict, fp: TextIO) -> None:
+        """Write ``snapshot`` to ``fp``, byte for byte as ``json.dump`` would.
+
+        A save writes every row, and nearly all of its time went into turning
+        the same unchanged vectors into decimal text again. So the text of
+        each vector is kept from one save to the next, with a digest of the
+        doubles it was made from: a vector that differs in any bit is encoded
+        again, and rows gone from the store are dropped. Called under
+        ``_save_lock``.
+        """
+        kept: Dict[str, Tuple[bytes, str]] = {}
+        opening = "{"
+        for key, value in snapshot.items():
+            fp.write(f"{opening}{json.dumps(key)}: ")
+            opening = ", "
+            if key != "rows":
+                fp.write(json.dumps(value))
+                continue
+            fp.write("[")
+            for i, row in enumerate(value):
+                if i:
+                    fp.write(", ")
+                fp.write(self._encode_row(row, kept))
+            fp.write("]")
+        fp.write("}" if snapshot else "{}")
+        self._vector_text = kept
+
+    def _encode_row(self, row: dict, kept: Dict[str, Tuple[bytes, str]]) -> str:
+        """One snapshot row as JSON, reusing the last save's vector text."""
+        fields = []
+        for name, value in row.items():
+            if name == "semantic_vector":
+                text = self._vector_json(row["entity_id"], value, kept)
+            else:
+                text = json.dumps(value)
+            fields.append(f"{json.dumps(name)}: {text}")
+        return "{" + ", ".join(fields) + "}"
+
+    def _vector_json(
+        self, entity_id: str, vector: list, kept: Dict[str, Tuple[bytes, str]]
+    ) -> str:
+        if set(map(type, vector)) != {float}:
+            return json.dumps(vector)  # 1 and 1.0 have equal doubles, not equal text
+        digest = hashlib.blake2b(array("d", vector), digest_size=16).digest()
+        last = self._vector_text.get(entity_id)
+        if last is None or last[0] != digest:
+            last = (digest, json.dumps(vector))
+        kept[entity_id] = last
+        return last[1]
 
     def _snapshot_unattached(self, ecs: ECS) -> None:
         """rc1's save, for a manager with no attached log (design §2.4)."""
@@ -732,7 +786,10 @@ class DurabilityManager:
                 try:
                     os.unlink(self._wal_path)
                 except FileNotFoundError:
-                    pass
+                    # The first append creates the WAL's directory. Before
+                    # that there is no directory to sync.
+                    if not self._wal_path.parent.exists():
+                        return
                 _fsync_dir(self._wal_path.parent)  # F1
                 return
             tmp = self._wal_tmp

@@ -8,8 +8,8 @@
 
 Moneta is a Python library. Working memory lives in RAM, retrieval is weighted by utility, and durable storage and OpenUSD authoring are optional. Your app supplies the embeddings. Moneta makes no LLM calls.
 
-> **Stable release: `v1.3.0`** (2026-10-19), from branch `release/v1.3.0`.
-> Its Python and Rust source is identical to the `v1.3.0-rc2` candidate. Only the version and the docs changed.
+> **Stable release: `v1.3.1`** (2026-12-27), from branch `release/v1.3.1`.
+> It is `v1.3.0` with faster saves. The files on disk and the API are unchanged.
 > **`main` still carries the older v1.2-era code.** Check out the tag, not `main`.
 
 ---
@@ -18,9 +18,9 @@ Moneta is a Python library. Working memory lives in RAM, retrieval is weighted b
 
 | I want to… | Go to |
 |---|---|
-| **Get the release** | [v1.3.0 on GitHub](https://github.com/JosephOIbrahim/Moneta/releases/tag/v1.3.0) · `git checkout v1.3.0` |
+| **Get the release** | [v1.3.1 on GitHub](https://github.com/JosephOIbrahim/Moneta/releases/tag/v1.3.1) · `git checkout v1.3.1` |
 | **Run it in about 60 seconds** | [Quick start](#quick-start--about-60-seconds-three-steps) |
-| **See what changed** | [What v1.3.0 ships](#what-v130-ships) · [RELEASE_NOTES.md](RELEASE_NOTES.md) |
+| **See what changed** | [What v1.3.1 changes](#what-v131-changes) · [What v1.3.0 shipped](#what-v130-ships) · [RELEASE_NOTES.md](RELEASE_NOTES.md) |
 | **Know what it does not promise** | [Know the limits](#know-the-limits) |
 | **Use it from Houdini** | [Before using Houdini](#before-using-houdini). Read this before you move a seat. |
 | **Check the test evidence** | [Test evidence](#test-evidence-not-a-blanket-guarantee) |
@@ -52,6 +52,22 @@ with moneta.Moneta(moneta.MonetaConfig.ephemeral()) as m:
 
 ---
 
+## What v1.3.1 changes
+
+**A save no longer writes every unchanged vector out again.** Every save holds the whole store, and nearly all of its time went into turning the same vectors into decimal text.
+
+| Memories in the store (384 numbers each) | One save, `v1.3.0` | One save, `v1.3.1` |
+|---:|---:|---:|
+| 400 | 0.14 s | 0.03 s |
+| 1,600 | 0.51 s | 0.10 s |
+| 3,200 | 0.95 s | 0.19 s |
+
+*Median of five saves, each after one new memory. Linux, Python 3.13. The first save after opening a store takes as long as before. The text it keeps costs about 8 KB of RAM per memory.*
+
+A store whose attention log sits in a folder that doesn't exist yet can now be saved on Linux and macOS.
+
+---
+
 ## What v1.3.0 ships
 
 Everything since `v1.2.0-rc3`, the last release on the older line. **The v1 four-operation API and its signatures are unchanged.**
@@ -79,7 +95,9 @@ Everything since `v1.2.0-rc3`, the last release on the older line. **The v1 four
 
 ## Test evidence, not a blanket guarantee
 
-Re-run on **2026-10-19 at the `v1.3.0` release commit**. Windows, **CPython 3.14.2**, `pxr` 0.26.5, v1 and v5 suites together.
+**`v1.3.1`** was tested on Linux with CPython 3.13 and `pxr` 0.26.11, with a wheel built there from the unchanged Rust source. The results are in the [release notes](RELEASE_NOTES.md). It has not been run on Windows or in Houdini.
+
+The table below is `v1.3.0`, re-run on **2026-10-19 at the `v1.3.0` release commit**. Windows, **CPython 3.14.2**, `pxr` 0.26.5, v1 and v5 suites together.
 
 | Configuration | Result |
 |---|---|
@@ -142,8 +160,9 @@ LOP networks must **not edit or reload `.moneta/usd` layers during a live sessio
 | **Native seams + v5 preview** | **`v1.3.0-rc1`** (prerelease) | Optional Rust seams with exact Python oracles. v5 reference implementation (journal as the database) beside v1. Round 4 owner rulings recorded. v1 API unchanged. |
 | **Attention durability + native observability** | **`v1.3.0-rc2`** (prerelease) | WAL-first, seq-keyed attention survives a bare save and a restart (B, D and L fixed). WAL appends fsync'd. The USD mirror reopens existing layers first. One native loader, per-handle selection, build identity and a verdict line. v1 API unchanged. |
 | **Stable release** | **`v1.3.0`** | `v1.3.0-rc2` promoted unchanged: same source, same `src_digest`, matrix re-run at the release commit. Version and docs only. Not Houdini-qualified (hython rows not run). |
+| **Faster saves** | **`v1.3.1`** | A save keeps the text of unchanged vectors from the save before. Same bytes on disk. v1 API unchanged. |
 
-**Current version:** `v1.3.0`, stable, from branch `release/v1.3.0` (cut from the `v1.3.0-rc2` tag; `v1.3.0-rc1` came from `v7-native-seams`). `main` is still the older v1.2-era line (`v1.2.0-rc3` plus docs commits) and does not contain this code.
+**Current version:** `v1.3.1`, stable, from branch `release/v1.3.1` (cut from the `v1.3.0` tag). Before it, `v1.3.0`, from branch `release/v1.3.0` (cut from the `v1.3.0-rc2` tag; `v1.3.0-rc1` came from `v7-native-seams`). `main` is still the older v1.2-era line (`v1.2.0-rc3` plus docs commits) and does not contain this code.
 
 **Test matrix, `v1.3.0`** (v1 and v5 suites together, `src_digest` `58600b5811c7`, wheel `.pyd` sha256 `ec6d7f0c35c5…`). First recorded for `v1.3.0-rc2` on 2026-10-18 at merge commit `3c01cf2`; **re-run on 2026-10-19 at the `v1.3.0` release commit** with the same counts and verdicts in every row below. No release commit since `3c01cf2` changes a `*.py` or `*.rs` file, so the `src_digest` is the same. Full identity and the verdict lines are in [Native qualification results](#native-qualification-results-on-this-branch).
 
@@ -173,7 +192,7 @@ You'll have it cloned, smoke-tested, and (optionally) green on the test suite by
 ```bash
 git clone https://github.com/JosephOIbrahim/Moneta.git
 cd Moneta
-git checkout v1.3.0        # the stable release; main is the older line
+git checkout v1.3.1        # the stable release; main is the older line
 pip install -e .[dev]
 ```
 
