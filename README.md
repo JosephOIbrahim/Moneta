@@ -10,7 +10,7 @@ Moneta keeps the memories that prove useful and lets the rest fade.
 
 <a href="#01-install"><img src="assets/readme/install-moneta.svg" alt="Install Moneta" height="64"></a>
 
-<sub>v1.3.1 · Needs Python 3.11 or newer. Tested on Python 3.13 on Linux. v1.3.0, the same but with slower saves, was tested on Python 3.14.2 on Windows.</sub>
+<sub>v1.3.1 · Needs Python 3.11 or newer. Tested on Python 3.14.2 on Windows and 3.13 on Linux.</sub>
 
 <br>
 

@@ -20,13 +20,13 @@ Moneta makes no LLM calls.
 
 ## Start here
 
-- **Get the stable release:** [v1.3.0 release](https://github.com/JosephOIbrahim/Moneta/releases/tag/v1.3.0).
-- **Read its source:** [exact v1.3.0 tree](https://github.com/JosephOIbrahim/Moneta/tree/v1.3.0).
-- **Check the evidence:** [release notes and limitations](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.0/RELEASE_NOTES.md).
+- **Get the stable release:** [v1.3.1 release](https://github.com/JosephOIbrahim/Moneta/releases/tag/v1.3.1).
+- **Read its source:** [exact v1.3.1 tree](https://github.com/JosephOIbrahim/Moneta/tree/v1.3.1).
+- **Check the evidence:** [release notes and limitations](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.1/RELEASE_NOTES.md).
 - **Using Houdini?** Read [the adoption gate](#before-using-houdini) first.
 
-> **Branch matters.** This landing page describes the stable **v1.3.0** release
-> (the `v1.3.0-rc2` source, promoted unchanged).
+> **Branch matters.** This landing page describes the stable **v1.3.1** release:
+> v1.3.0 with faster saves.
 > The code on `main` is still the older v1.2-era line, based on `6cf05f5`.
 > Updating this page does not upgrade that code. Use the pinned checkout below.
 > [The previous main README](../README-main-history.md) is retained as historical reference.
@@ -48,19 +48,19 @@ pass; an optional background snapshot saver must be started explicitly.
 
 ### 1. Check out the exact release
 
-Python 3.11+ is declared. The v1.3.0 results below are for **CPython 3.14.2**, not
+Python 3.11+ is declared. The Windows results below are for **CPython 3.14.2**, not
 a promise that every supported interpreter has been qualified.
 
 ```bash
 git clone https://github.com/JosephOIbrahim/Moneta.git
 cd Moneta
-git checkout --detach v1.3.0
+git checkout --detach v1.3.1
 git rev-parse HEAD
 python -m pip install -e ".[dev]"
 ```
 
-Expected commit: `4f7afc73736aecce6d55d5e03f28fb3137d474d3`.
-Its Python and Rust source is identical to `v1.3.0-rc2` (`aae303b5`).
+Expected commit: `19232bdfb233ea805f9e5e765cda7a2912901ae0`.
+Its Rust source is identical to `v1.3.0`; in Python only `durability.py` changed.
 
 ### 2. Run the smoke check
 
@@ -89,15 +89,20 @@ with moneta.Moneta(moneta.MonetaConfig.ephemeral(native="off")) as memory:
 ```
 
 For disk-backed settings, real USD, native wheels and recovery, use the
-[v1.3.0 API reference](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.0/docs/api.md) and
-[operator card](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.0/docs/OPERATOR_CARD_native.md).
+[v1.3.1 API reference](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.1/docs/api.md) and
+[operator card](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.1/docs/OPERATOR_CARD_native.md).
 The hot tier works without `pxr`; the real USD target requires compatible OpenUSD
 Python bindings. The optional Rust wheel accelerates scan and decay.
 
 **Stuck?** Try `python3` if `python` is missing. Use `python -m pytest` if
 `pytest` is not on PATH. A bare `Moneta()` is deliberately invalid: pass a config.
 
-## What v1.3.0 ships
+## What v1.3.1 ships
+
+- **Faster saves:** each vector is turned into text once, not at every save.
+  On Windows one save at 3,000 memories takes 0.12 s instead of 0.76 s.
+
+From v1.3.0:
 
 - **Attention durability:** pending attention survives normal keyed saves and
   restarts; late entries are carried forward or recovered on reopen.
@@ -110,9 +115,18 @@ Python bindings. The optional Rust wheel accelerates scan and decay.
   **v5 remains a gated preview**, not a replacement production API.
 
 Details, review findings and unresolved work:
-[v1.3.0 release notes](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.0/RELEASE_NOTES.md).
+[release notes](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.1/RELEASE_NOTES.md).
 
 ## Test evidence, not a blanket guarantee
+
+**v1.3.1**, 2026-12-27:
+
+- Windows 11, CPython 3.14.2, no wheel: **841 passed + 71 visible skips**.
+- Linux, CPython 3.13, wheel installed: **911 passed**, 1 skipped, native qualified.
+- Killed while saving, 40 times on Windows and 300 on Linux: no finished save lost a memory.
+- **Not run:** the wheel on Windows, and Houdini's own Python.
+
+**v1.3.0:**
 
 Re-run **2026-10-19 at the v1.3.0 release commit, on Windows, CPython 3.14.2, pxr 0.26.5**
 (first recorded for rc2 on 2026-10-18, same counts):
@@ -130,9 +144,11 @@ Re-run **2026-10-19 at the v1.3.0 release commit, on Windows, CPython 3.14.2, px
 
 No release commit since merge commit `3c01cf2` changes Python or Rust source, so
 the source digest is the same. No installer or new wheel was built for v1.3.0.
-[Full matrix and wheel identity](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.0/RELEASE_NOTES.md#0--promotion-from-v130-rc2-to-v130).
+[Full matrix and wheel identity](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.1/RELEASE_NOTES.md#0--promotion-from-v130-rc2-to-v130).
 
 ## Before using Houdini
+
+**v1.3.1 has not run in Houdini yet. Keep Houdini seats on v1.3.0**, which this section is about.
 
 **Gate 2 is met for v1.3.0 on Houdini H22.0.400** (2026-10-19, commit `4f7afc7`):
 
@@ -144,12 +160,12 @@ the source digest is the same. No installer or new wheel was built for v1.3.0.
   [Results](https://github.com/JosephOIbrahim/Moneta/blob/release/v1.3.0/RELEASE_NOTES.md).
 
 **Before you move a seat:** this was headless hython, not an interactive session.
-A SYNAPSE seat loads Moneta from its own checkout, which must move to `v1.3.0` first.
+A SYNAPSE seat loads Moneta from its own checkout, and SYNAPSE installs v1.3.0 there.
 
 LOP networks must **not edit or reload `.moneta/usd` layers during a live
 session**. Shared layers are detected at construction and logged, not refused;
 layers loaded later can escape detection.
-[Operator rules](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.0/docs/OPERATOR_CARD_native.md).
+[Operator rules](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.1/docs/OPERATOR_CARD_native.md).
 
 ## Know the limits
 
@@ -171,11 +187,11 @@ layers loaded later can escape detection.
 - **Loss bound:** the 30-second volatile-state target needs saves at least every
   30 seconds. Closing a handle alone is not a substitute for a successful save.
 
-[Read the complete limits and rollback guidance](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.0/RELEASE_NOTES.md#honest-limits).
+[Read the complete limits and rollback guidance](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.1/RELEASE_NOTES.md#honest-limits).
 
 ## Architecture at a glance
 
-**Scope: v1 handle in the v1.3.0 source**, not the older code on `main`
+**Scope: v1 handle in the v1.3.1 source**, not the older code on `main`
 and not the v5 preview. Optional paths are labeled.
 
 ```mermaid
@@ -203,8 +219,8 @@ flowchart TD
 The USD mirror is not the startup database for the v1 handle: reopening hydrates
 ECS from the snapshot and attention WAL, then rebuilds the vector index.
 The real USD target separately reopens its existing layers.
-[Source: handle](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.0/src/moneta/api.py),
-[sequential writer](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.0/src/moneta/sequential_writer.py).
+[Source: handle](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.1/src/moneta/api.py),
+[sequential writer](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.1/src/moneta/sequential_writer.py).
 
 ### Attention: signal, apply, save, reopen
 
@@ -232,18 +248,18 @@ Late entries normally land in the next pass. A longer-stalled appender may need
 a reopen for recovery; its WAL line survives normal keyed saves.
 Sequences are recorded **before** applying attention: a torn apply is logged
 and can lose an effect rather than silently double-apply it.
-[Source: reducer](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.0/src/moneta/attention_log.py),
-[durability](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.0/src/moneta/durability.py),
-[design](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.0/docs/design/R1-attention-durability.md).
+[Source: reducer](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.1/src/moneta/attention_log.py),
+[durability](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.1/src/moneta/durability.py),
+[design](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.1/docs/design/R1-attention-durability.md).
 
 ## Go deeper
 
-**For the v1.3.0 release code**
-- [API and configuration](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.0/docs/api.md)
-- [Native operator card and rollback table](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.0/docs/OPERATOR_CARD_native.md)
-- [Release notes, reviews and open items](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.0/RELEASE_NOTES.md)
-- [v5/v7 rulings](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.0/docs/v7/RULINGS.md)
-- [Decay tuning](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.0/docs/decay-tuning.md)
+**For the v1.3.1 release code**
+- [API and configuration](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.1/docs/api.md)
+- [Native operator card and rollback table](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.1/docs/OPERATOR_CARD_native.md)
+- [Release notes, reviews and open items](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.1/RELEASE_NOTES.md)
+- [v5/v7 rulings](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.1/docs/v7/RULINGS.md)
+- [Decay tuning](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.1/docs/decay-tuning.md)
 
 **For history and the older main line**
 - [Preserved main README, historical diagrams and phase results](../README-main-history.md)
