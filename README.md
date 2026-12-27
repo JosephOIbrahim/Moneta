@@ -10,7 +10,7 @@ Moneta keeps the memories that prove useful and lets the rest fade.
 
 <a href="#01-install"><img src="assets/readme/install-moneta.svg" alt="Install Moneta" height="64"></a>
 
-<sub>v1.3.0 · Needs Python 3.11 or newer. Tested on Python 3.14.2 on Windows.</sub>
+<sub>v1.3.1 · Needs Python 3.11 or newer. Tested on Python 3.13 on Linux. v1.3.0, the same but with slower saves, was tested on Python 3.14.2 on Windows.</sub>
 
 <br>
 
@@ -21,7 +21,7 @@ Moneta keeps the memories that prove useful and lets the rest fade.
 
 | Go to | When you want to |
 |:---|:---|
-| **[01 Install](#01-install)** | Get v1.3.0 running |
+| **[01 Install](#01-install)** | Get v1.3.1 running |
 | **[02 Use](#02-use)** | Save and find a memory |
 | **[03 Houdini](#03-houdini)** | Use it inside Houdini |
 | **[04 Limits](#04-limits)** | Know what can go wrong |
@@ -31,12 +31,12 @@ Moneta keeps the memories that prove useful and lets the rest fade.
 
 ## 01 Install
 
-**The branch matters.** `main` still holds the older v1.2 code. The `checkout` line below gets you v1.3.0.
+**The branch matters.** `main` still holds the older v1.2 code. The `checkout` line below gets you v1.3.1.
 
 ```bash
 git clone https://github.com/JosephOIbrahim/Moneta.git
 cd Moneta
-git checkout --detach v1.3.0
+git checkout --detach v1.3.1
 python -m pip install -e ".[dev]"
 ```
 
@@ -102,13 +102,13 @@ flowchart TD
 
 <br>
 
-To keep memories on disk or write them to USD, follow the **[v1.3.0 API reference](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.0/docs/api.md)**.
+To keep memories on disk or write them to USD, follow the **[v1.3.1 API reference](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.1/docs/api.md)**.
 
 <img src="assets/readme/section-3.svg" alt="Section 3 of 5" width="100%" height="80">
 
 ## 03 Houdini
 
-v1.3.0 passed its checks on **Houdini 22.0.400**, run without the interface. A live session hasn't been tested.
+v1.3.0 passed its checks on **Houdini 22.0.400**, run without the interface. v1.3.1 has not been run there yet. A live session hasn't been tested.
 
 <br>
 
@@ -116,9 +116,9 @@ v1.3.0 passed its checks on **Houdini 22.0.400**, run without the interface. A l
 
 <br>
 
-If you use [Synapse](https://github.com/JosephOIbrahim/Synapse), its own copy of Moneta has to move to v1.3.0 first.
+If you use [Synapse](https://github.com/JosephOIbrahim/Synapse), it installs its own copy, v1.3.0. You don't need this one as well.
 
-**[Read the operator rules](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.0/docs/OPERATOR_CARD_native.md)**
+**[Read the operator rules](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.1/docs/OPERATOR_CARD_native.md)**
 
 <img src="assets/readme/section-4.svg" alt="Section 4 of 5" width="100%" height="80">
 
@@ -134,7 +134,7 @@ If you use [Synapse](https://github.com/JosephOIbrahim/Synapse), its own copy of
 
 <br>
 
-**[Read every limit and the rollback steps](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.0/RELEASE_NOTES.md#honest-limits)**
+**[Read every limit and the rollback steps](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.1/RELEASE_NOTES.md#honest-limits)**
 
 **[Report a problem](https://github.com/JosephOIbrahim/Moneta/issues)**
 
@@ -145,8 +145,8 @@ If you use [Synapse](https://github.com/JosephOIbrahim/Synapse), its own copy of
 | Page | What it holds |
 |:---|:---|
 | **[Full guide](docs/guide.md)** | Test results, architecture and durability in detail |
-| **[Release notes](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.0/RELEASE_NOTES.md)** | What v1.3.0 changed and what is still open |
-| **[Decay tuning](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.0/docs/decay-tuning.md)** | How fast memories fade |
+| **[Release notes](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.1/RELEASE_NOTES.md)** | What changed and what is still open |
+| **[Decay tuning](https://github.com/JosephOIbrahim/Moneta/blob/v1.3.1/docs/decay-tuning.md)** | How fast memories fade |
 | **[Synapse integration](docs/synapse-loop.md)** | How Synapse uses Moneta |
 | **[Older main README](README-main-history.md)** | The v1.2 code and its history |
 
